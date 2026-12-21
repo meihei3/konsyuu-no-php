@@ -13,6 +13,15 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content } = await render(post);
 
+const allPosts = (await getCollection('posts')).sort(
+  (a, b) => a.data.pubDate.getTime() - b.data.pubDate.getTime(),
+);
+const currentIndex = allPosts.findIndex((p) => p.id === post.id);
+const prevPost = currentIndex > 0 ? allPosts[currentIndex - 1] : null;
+const nextPost =
+  currentIndex >= 0 && currentIndex < allPosts.length - 1 ? allPosts[currentIndex + 1] : null;
+const postHref = (p) => `${import.meta.env.BASE_URL}posts/${p.id.replace(/\.md$/, '')}/`;
+
 const shareUrl = `${Astro.site?.toString().replace(/\/$/, '') ?? ''}${import.meta.env.BASE_URL}posts/${post.id.replace(/\.md$/, '')}/`;
 const shareLinks = [
   { label: 'X', href: `https://twitter.com/intent/tweet?text=${encodeURIComponent(post.data.title)}&url=${encodeURIComponent(shareUrl)}` },
@@ -44,6 +53,28 @@ const shareLinks = [
     }
     <button type="button" id="copy-link">リンクをコピー</button>
   </div>
+  {
+    (prevPost || nextPost) && (
+      <nav class="post-nav" aria-label="前後の記事">
+        {prevPost ? (
+          <a class="post-nav-prev" href={postHref(prevPost)} rel="prev">
+            <span class="post-nav-label">← 前の記事</span>
+            <span class="post-nav-title">{prevPost.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+        {nextPost ? (
+          <a class="post-nav-next" href={postHref(nextPost)} rel="next">
+            <span class="post-nav-label">次の記事 →</span>
+            <span class="post-nav-title">{nextPost.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+      </nav>
+    )
+  }
   <script>
     const btn = document.getElementById('copy-link');
     btn?.addEventListener('click', async () => {
@@ -91,6 +122,38 @@ const shareLinks = [
     .share button:hover {
       border-color: #999;
       color: #1a1a1a;
+    }
+    .post-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #e5e5e5;
+      font-size: 0.9rem;
+    }
+    .post-nav a {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      max-width: 48%;
+      text-decoration: none;
+    }
+    .post-nav-next {
+      margin-left: auto;
+      text-align: right;
+      align-items: flex-end;
+    }
+    .post-nav-label {
+      color: #666;
+      font-size: 0.8rem;
+    }
+    .post-nav-title {
+      color: #1a1a1a;
+      text-decoration: underline;
+    }
+    .post-nav a:hover .post-nav-title {
+      color: #333;
     }
   </style>
 </BaseLayout>
