@@ -1,4 +1,8 @@
-# 今週のPHP（Re） — GitHub Pages サイト
+# 今週のPHP（Re）
+
+**サイト: https://weekly-php.meihei.dev/**
+
+php.internals の過去1週間の議論を、RFCに限らず日本語で噛み砕いてまとめる週次レポート。
 
 Astro 製の静的ブログ。`src/content/posts/*.md` に Markdown 原稿を置くだけで、記事一覧・記事ページ・RSS・sitemap・llms.txt / llms-full.txt・JSON-LD 付きで公開される。
 
